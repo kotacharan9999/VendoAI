@@ -1,0 +1,7 @@
+> Files to read for this phase: `docs/kilo/parts/PART_03_architecture.md`, `docs/kilo/parts/PART_10_deploy_runbook.md` (plus `AGENTS.md`). "Part N" below means that part file.
+
+### PHASE 15 — Hardening & release
+**Read:** Part 3, Part 10, `AGENTS.md`.
+
+Tasks: full CI (Postgres service, no Redis): ruff, pytest with coverage gates (engine ≥ 95 %, services ≥ 85 %), migrations up/down, web lint/build/Vitest, Playwright smoke (register → item + party → invoice → payment → report); query-count guard on list endpoints; API security headers, request-size limits, request-id + structured JSON logs; optional Sentry via env; `error.tsx`/`not-found.tsx`; accessibility pass (labels, focus, contrast on new screens); `scripts/start.sh` runs `alembic upgrade head` under an advisory lock then starts uvicorn (Render's free plan may not offer pre-deploy commands); `render.yaml` (Docker, free plan, health path `/health`); keep-alive and backup workflows; marketing/landing and legal placeholder pages replacing the old credentials portal; **demo firm** = real rows created by `seed_dev.py` with a VIEWER user whose password comes from env, exposed only when `DEMO_ENABLED=true`; README rewrite (setup, env, deploy, runbook, restore drill).
+**Acceptance:** fresh clone → documented steps → working local app; deployed stack passes the Playwright smoke against production URLs; keep-alive keeps `/health/db` green for 48 h; a restore drill from the latest backup succeeds; release checklist in PROGRESS.md fully ticked.

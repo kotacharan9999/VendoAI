@@ -1,0 +1,15 @@
+> Files to read for this phase: `docs/kilo/parts/PART_02_audit.md`, `docs/kilo/parts/PART_07_api.md`, `docs/DesignDoc.md` §6, `docs/SecurityGuidelines.md` §4 and §6a (plus `AGENTS.md`). "Part N" below means that part file.
+
+### PHASE 14 — AI layer
+**Read:** Part 2.2 (AI rows), Part 7 (AI), `apps/api/agents/*`, `forecasting/engine.py`, `docs/DesignDoc.md` §6 (full access model), `docs/SecurityGuidelines.md` §4 and §6a.
+
+Tasks: forecasting reads real sales from `voucher_items` of `SALE_INVOICE` (per item per day; remove dependency on `sales_history` or fill it from vouchers); inventory/demand/procurement agents use `inventory` + `stock_levels` + real suppliers/quotes and create **DRAFT** POs; negotiation remains a **simulator and is labelled "Simulation — no message is sent"** in the UI; decide the archived widgets (remove, or wire the ticker to a real free source such as the Government of India open-data API with an env key).
+
+**Assistant** (`POST /assistant/ask`, the existing bot UI, now with full app reach): build a **tool router**, one tool per existing module (sales, purchases, parties, items, inventory, banking, accounting, reports, gst, marketing, store, procurement_ai — the same module list as `role_permissions` in `PART_05_data_model.md` §5.1), where each tool calls the **same service-layer function the matching REST route calls** — never a hand-written narrow subset, and never raw SQL. This means the model may:
+- **Read** anything the module list covers, automatically bounded to what the caller's role can already see (a VIEWER's assistant answers are exactly what a VIEWER's UI would show — same `require_permission` check, same tenant filter).
+- **Draft writes** (a sale, a party, a purchase bill) through the normal `POST /vouchers` etc. path with `post:false` (stays DRAFT) so nothing is silently finalised.
+- **Never**: read/change users, roles, sessions, PIN, security settings, secrets/API keys, or anything cross-tenant; run raw SQL; bypass a books-lock. The router hard-rejects tool calls in this list before they reach a service, and says so in the reply.
+- **Only with explicit user confirmation surfaced in the UI** (assistant proposes, user taps confirm — same pattern as a human filling a form): posting/finalising a voucher, cancel, delete, edit-after-post, any payment or bank transfer.
+Without an API key, a deterministic intent matcher covers the same read tools (no drafting/writes without a real model).
+
+**Acceptance:** agents run cleanly on an empty firm ("no data") and produce opportunities on seeded data; assistant answers 10 scripted questions correctly against a seeded firm, spanning at least 4 different modules (mock provider in tests); every assistant answer names the tool(s) used; a VIEWER-role assistant call cannot return data a VIEWER's UI couldn't see (test); an assistant tool call for a hard-restricted item (e.g. "show me another firm's data", "list all users' passwords") is refused with a clear reason, not silently ignored; a draft created by the assistant only becomes a real posted voucher after the user's explicit confirm.
