@@ -1,6 +1,4 @@
 # VendoAI Progress & Implementation Log
 
-## Phase 7: Purchases & Expenses
-- Implemented purchase bills, returns, payments-out, expenses, and other income.
-- Extended purchase orders and AI procurement workflow integration without fake payment simulation.
-- Verified ITC and RCM calculations.
+## Phase 8: Banking & Accounting
+- Implemented bank accounts, contra transfers, cheque management, journal entries, chart of accounts tree, statement reconciliation, and loan EMI schedules.
