@@ -1,6 +1,6 @@
 # VendoAI Progress & Implementation Log
 
-## Phase 5: Parties & Items
-- Implemented backend routers and services for parties, items, and master data (units, tax rates, HSN, categories).
-- Built frontend management pages, modals, and onboarding wizard.
-- Enabled data import with validation and dry-run capabilities.
+## Phase 6: Sales
+- Implemented backend voucher management for sales invoices, returns, estimates, orders, challans, and payments-in.
+- Added quick khata entries, receipt sharing, PDF generation, UPI QR, and POS invoice editor.
+- Configurable invoice and print settings.
