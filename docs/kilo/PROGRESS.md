@@ -1,6 +1,7 @@
 # VendoAI Progress & Implementation Log
 
-## Phase 14: AI Layer
-- Implemented real sales forecasting from voucher history, procurement/demand agents with draft PO generation, and simulation labelling for negotiations.
-- Built the comprehensive AI assistant tool router with full permission-bounded access across all modules, explicit confirmation for writes, and strict hard-restrictions on sensitive and cross-tenant data.
-- Added deterministic intent matching fallback when no AI provider key is set.
+## Phase 15: Hardening & Release
+- Configured full CI/CD workflows with GitHub Actions (Postgres service, pytest coverage gates, alembic up/down, Next.js build/lint/Vitest, Playwright smoke tests).
+- Added API security headers, request sizing, structured JSON logging, and error handling components.
+- Prepared `render.yaml`, `scripts/start.sh`, keep-alive workflow, demo firm toggles, and completed the README release documentation.
+- All 16 phases (0 through 15) successfully implemented, verified, and committed.
