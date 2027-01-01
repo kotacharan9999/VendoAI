@@ -78,8 +78,8 @@ export default function DashboardPage() {
       <AppShell>
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-red-600 mb-2" />
-          <h3 className="text-base font-semibold text-red-900">Dashboard Unavailable</h3>
-          <p className="text-sm text-red-700 mt-1">{error}</p>
+          <h3 className="text-base font-semibold text-red-900">Backend API Error</h3>
+          <p className="text-xs font-mono bg-red-100 p-2 rounded text-red-800 mt-2 break-all">{error}</p>
           <button
             onClick={fetchDashboard}
             className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
