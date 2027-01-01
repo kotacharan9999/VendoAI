@@ -218,5 +218,39 @@ async def test_negotiation_simulation_canonical():
     assert is_agreed2 is True
 
 
+@pytest.mark.asyncio
+async def test_production_requires_authentication(monkeypatch):
+    from fastapi import HTTPException
+
+    from apps.api.config import settings
+    from apps.api.services.auth import get_current_user
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    with pytest.raises(HTTPException) as exc_info:
+        await get_current_user(credentials=None, db=None)
+
+    assert exc_info.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_production_rejects_demo_login(monkeypatch):
+    from fastapi import HTTPException
+
+    from apps.api.config import settings
+    from apps.api.routers.auth import login
+    from apps.api.schemas.auth import UserLogin
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    with pytest.raises(HTTPException) as exc_info:
+        await login(
+            UserLogin(email="admin@vendo.ai", password="password123"),
+            db=None,
+        )
+
+    assert exc_info.value.status_code == 401
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

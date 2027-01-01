@@ -43,6 +43,12 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db)
 ) -> User:
     if not credentials:
+        if settings.APP_ENV.lower() == "production":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Not authenticated",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         if db is not None:
             try:
                 stmt = select(User).where(User.email.in_(["buyer@vendo.ai", "admin@vendo.ai"]))
@@ -51,6 +57,8 @@ async def get_current_user(
                 if user:
                     return user
             except Exception:
+                if settings.APP_ENV.lower() == "production":
+                    raise
                 pass
         return User(
             id=uuid.UUID("22222222-2222-2222-2222-222222222222"),
@@ -92,12 +100,14 @@ async def get_current_user(
             result = await db.execute(stmt)
             user = result.scalar_one_or_none()
         except Exception:
+            if settings.APP_ENV.lower() == "production":
+                raise
             pass
 
     if user is None:
         # Return a synthetic User for demo accounts so the dashboard works
         # even when the database is cold / unseeded on Render free tier
-        if user_id in demo_accounts:
+        if settings.APP_ENV.lower() != "production" and user_id in demo_accounts:
             full_name, role, email = demo_accounts[user_id]
             return User(
                 id=user_id,

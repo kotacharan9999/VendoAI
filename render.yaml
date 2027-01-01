@@ -1,13 +1,14 @@
 services:
   - type: web
     name: vendoai-backend
-    runtime: python
+    runtime: docker
     region: oregon
     plan: free
     branch: main
     repo: https://github.com/kotacharan9999/VendoAI.git
-    buildCommand: pip install -e .
-    startCommand: bash scripts/start.sh
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: off
     healthCheckPath: /health
     envVars:
       - key: APP_ENV
@@ -20,11 +21,15 @@ services:
         sync: false
       - key: DATABASE_URL_SYNC
         sync: false
+      - key: REDIS_URL
+        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: STORAGE_BUCKET_PRIVATE
         value: vendo-private
+      - key: CORS_ORIGINS
+        sync: false
       - key: JOBS_TOKEN
         sync: false

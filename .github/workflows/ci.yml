@@ -95,25 +95,16 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: apps/web/package-lock.json
-
-      - name: Upgrade npm
-        run: npm install -g npm@latest
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: |
-          cd apps/web
-          npm ci
+        run: npm ci
 
       - name: Run linting
-        run: |
-          cd apps/web
-          npm run lint
+        run: npm run lint --workspace=apps/web
 
       - name: Build Next.js
-        run: |
-          cd apps/web
-          npm run build
+        run: npm run build --workspace=apps/web
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
 
@@ -160,9 +151,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Upgrade npm
-        run: npm install -g npm@latest
-
       - name: Install uv
         run: pip install uv
 
@@ -171,9 +159,7 @@ jobs:
           uv pip install --system -e ".[dev]"
 
       - name: Install frontend deps
-        run: |
-          cd apps/web
-          npm ci
+        run: npm ci
 
       - name: Run migrations
         run: |
@@ -213,33 +199,10 @@ jobs:
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $TOKEN"
 
-  deploy-frontend:
-    name: Deploy Frontend to Vercel
-    runs-on: ubuntu-latest
-    needs: [backend-tests, frontend-tests]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy to Vercel
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "VERCEL_TOKEN secret is not set in repository settings."
-            echo "Frontend is configured for direct Vercel Git integration."
-            exit 0
-          fi
-          npm install -g vercel@latest
-          vercel pull --yes --environment=production --token=$VERCEL_TOKEN
-          vercel build --prod --token=$VERCEL_TOKEN
-          vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
-
   deploy-backend:
     name: Deploy Backend
     runs-on: ubuntu-latest
-    needs: [backend-tests, frontend-tests]
+    needs: [backend-tests, frontend-tests, integration-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Checkout code
@@ -254,8 +217,7 @@ jobs:
           DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
         run: |
           if [ -z "$DEPLOY_HOOK" ]; then
-            echo "BACKEND_DEPLOY_HOOK secret is not set in repository settings."
-            echo "Docker build succeeded. Service can be linked to Render/Railway."
-            exit 0
+            echo "BACKEND_DEPLOY_HOOK secret is required for the Render deployment." >&2
+            exit 1
           fi
-          curl -X POST "$DEPLOY_HOOK"
+          curl --fail --show-error --silent --request POST "$DEPLOY_HOOK"

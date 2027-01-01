@@ -183,5 +183,5 @@ async def update_inventory(
         result = update_demo_inventory(inventory_id, data.model_dump(exclude_unset=True))
         if result:
             return result
-        raise HTTPException(status_code=404, detail="Inventory record not found")
+        raise HTTPException(status_code=404, detail="Inventory record not found") from None
 

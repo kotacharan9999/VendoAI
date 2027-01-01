@@ -254,7 +254,7 @@ async def update_product(
         result = update_demo_product(product_id, data.model_dump(exclude_unset=True))
         if result:
             return result
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found") from None
 
 
 @router.delete("/{product_id}")
@@ -268,7 +268,7 @@ async def delete_product(
         result = delete_demo_product(product_id)
         if result:
             return result
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found") from None
 
     try:
         stmt = (
@@ -305,5 +305,5 @@ async def delete_product(
         result = delete_demo_product(product_id)
         if result:
             return result
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found") from None
 

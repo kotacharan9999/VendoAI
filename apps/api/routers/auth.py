@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from apps.api.config import settings
 from apps.api.database import get_db
 from apps.api.models.user import User
 from apps.api.schemas.auth import Token, UserLogin, UserResponse
@@ -21,6 +22,8 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
             result = await db.execute(stmt)
             user = result.scalar_one_or_none()
         except Exception:
+            if settings.APP_ENV.lower() == "production":
+                raise
             pass
 
     if user and verify_password(credentials.password, user.hashed_password):
@@ -53,7 +56,11 @@ async def login(credentials: UserLogin, db: AsyncSession = Depends(get_db)):
     email_lower = credentials.email.lower().strip()
     valid_passwords = {"password123", "admin123", "admin", "password"}
 
-    if email_lower in demo_accounts and credentials.password in valid_passwords:
+    if (
+        settings.APP_ENV.lower() != "production"
+        and email_lower in demo_accounts
+        and credentials.password in valid_passwords
+    ):
         full_name, role, user_id = demo_accounts[email_lower]
         org_id = uuid.UUID("11111111-1111-1111-1111-111111111111")
         access_token = create_access_token(

@@ -54,7 +54,8 @@ async def get_db() -> AsyncGenerator[AsyncSession | None, None]:
             finally:
                 await session.close()
     except Exception:
-        # Database is unreachable (cold start, no DB configured, etc.)
-        # Yield None so endpoints can fall back to demo data
+        if settings.APP_ENV.lower() == "production":
+            raise
+        # Local development can fall back to in-memory demo data.
         yield None
 

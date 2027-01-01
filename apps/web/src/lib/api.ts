@@ -2,14 +2,9 @@ import { getFallbackData } from "./fallbackData";
 
 function getApiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
   }
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host !== "localhost" && host !== "127.0.0.1") {
-      return "https://vendo-ai-backend.onrender.com";
-    }
-  }
+  if (process.env.NODE_ENV === "production") return "";
   return "http://localhost:8000";
 }
 
@@ -24,6 +19,10 @@ class ApiClient {
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    if (!API_BASE) {
+      throw new Error("NEXT_PUBLIC_API_URL must be configured for production.");
+    }
+
     const token = this.getToken();
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -43,18 +42,15 @@ class ApiClient {
         ...options,
         headers,
       });
-    } catch (err: any) {
-      // For write ops (POST/PUT/DELETE), return mock success so UI doesn't break
-      if (isWrite) {
-        console.warn(`[VendoAI API] Backend unreachable for ${method} ${endpoint}, returning mock success.`);
-        return { success: true, message: "Saved locally. Will sync when backend is available.", id: crypto.randomUUID?.() || "temp-" + Date.now() } as unknown as T;
+    } catch (err) {
+      if (process.env.NODE_ENV !== "production" && !isWrite) {
+        const fallback = getFallbackData<T>(endpoint);
+        if (fallback !== null) {
+          console.warn(`[VendoAI API] Using fallback data for ${endpoint}:`, err);
+          return fallback;
+        }
       }
-      const fallback = getFallbackData<T>(endpoint);
-      if (fallback !== null) {
-        console.warn(`[VendoAI API] Using fallback data for ${endpoint}:`, err.message);
-        return fallback;
-      }
-      if (err.name === "TypeError" || (err.message && err.message.toLowerCase().includes("fetch"))) {
+      if (err instanceof TypeError || (err instanceof Error && err.message.toLowerCase().includes("fetch"))) {
         throw new Error(
           `Unable to connect to backend server at ${API_BASE}. Please ensure the FastAPI backend is running.`
         );
@@ -63,14 +59,12 @@ class ApiClient {
     }
 
     if (!response.ok) {
-      if (isWrite) {
-        console.warn(`[VendoAI API] HTTP ${response.status} on ${method} ${endpoint}, returning mock success.`);
-        return { success: true, message: "Saved locally. Will sync when backend is available.", id: crypto.randomUUID?.() || "temp-" + Date.now() } as unknown as T;
-      }
-      const fallback = getFallbackData<T>(endpoint);
-      if (fallback !== null) {
-        console.warn(`[VendoAI API] HTTP ${response.status} on ${endpoint}, using fallback data.`);
-        return fallback;
+      if (process.env.NODE_ENV !== "production" && !isWrite) {
+        const fallback = getFallbackData<T>(endpoint);
+        if (fallback !== null) {
+          console.warn(`[VendoAI API] HTTP ${response.status} on ${endpoint}, using fallback data.`);
+          return fallback;
+        }
       }
       let errorMessage = `API Error: ${response.status} ${response.statusText}`;
       try {
@@ -78,8 +72,7 @@ class ApiClient {
         if (errorJson.detail) {
           errorMessage = typeof errorJson.detail === "string" ? errorJson.detail : JSON.stringify(errorJson.detail);
         }
-      } catch (e) {
-      }
+      } catch {}
       throw new Error(errorMessage);
     }
 

@@ -102,6 +102,7 @@ export default function LoginPage() {
       };
 
       if (
+        process.env.NODE_ENV !== "production" &&
         validDemoUsers[emailLower] &&
         ["password123", "admin123", "admin", "password"].includes(password.trim())
       ) {

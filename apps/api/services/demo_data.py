@@ -1146,7 +1146,6 @@ def delete_demo_product(product_id: uuid.UUID) -> dict[str, Any] | None:
 def update_demo_inventory(inventory_id: uuid.UUID, data: dict[str, Any]) -> InventoryResponse | None:
     for inv in DEMO_INVENTORY:
         if inv.id == inventory_id or str(inv.id) == str(inventory_id):
-            old_stock = inv.current_stock
             if data.get("current_stock") is not None:
                 inv.current_stock = data["current_stock"]
             if data.get("reserved_stock") is not None:
