@@ -38,9 +38,12 @@ dev = [
     "locust>=2.15.0",
 ]
 
+[tool.setuptools]
+py-modules = []
+
 [tool.setuptools.packages.find]
-include = ["apps*"]
 where = ["."]
+include = ["apps", "apps.*"]
 
 [tool.ruff]
 line-length = 100
