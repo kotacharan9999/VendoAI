@@ -9,13 +9,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml README.md ./
+COPY apps ./apps
+COPY alembic.ini .
+COPY database ./database
 
 RUN pip install --no-cache-dir uv && \
-    uv pip install --system -e ".[dev]"
-
-COPY apps/api ./apps/api
-COPY alembic.ini .
-COPY database/migrations ./database/migrations
+    uv pip install --system .
 
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
