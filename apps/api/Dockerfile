@@ -8,12 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY pyproject.toml setup.py README.md alembic.ini ./
-COPY apps ./apps
-COPY database ./database
+COPY . .
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -e .
+    pip install --no-cache-dir .
 
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
